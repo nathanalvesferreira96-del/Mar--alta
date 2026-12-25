@@ -1,0 +1,7 @@
+{
+  "draw_calls": 180,
+  "primitives": 350000,
+  "texture_mem_mb": 160,
+  "video_mem_mb": 320,
+  "static_mem_mb": 260
+}

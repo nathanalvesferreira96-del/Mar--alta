@@ -1,0 +1,7 @@
+.godot/
+*.translation
+build/*
+!build/.gdignore
+__pycache__/
+*.pyc
+.import/
