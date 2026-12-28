@@ -17,7 +17,7 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if not a.begins_with("--"):
 			args.append(a)
-	var scene_path := args[0] if not args.is_empty() else "res://scenes/main.tscn"
+	var scene_path := args[0] if not args.is_empty() else "res://scenes/race.tscn"
 	var frames := args[1].to_int() if args.size() > 1 else 600
 	var budget_ms := args[2].to_float() if args.size() > 2 else 1000.0 / 60.0
 	if (args.size() > 3 or (args.size() > 1 and not args[1].is_valid_int())

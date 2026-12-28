@@ -26,6 +26,8 @@ func _ready() -> void:
 	track = TrackData.shared()
 	_make_materials()
 	($Sun as DirectionalLight3D).look_at_from_position(Vector3.ZERO, -SUN_DIR, Vector3.UP)
+	# vem do lado oposto e um pouco de cima: separa o carro (contra o sol) do asfalto
+	($Fill as DirectionalLight3D).look_at_from_position(Vector3.ZERO, -Vector3(0.78, 0.52, -0.35).normalized(), Vector3.UP)
 	_add_model("terrain", false)
 	_add_model("road", false)
 	_add_model("barriers", true)

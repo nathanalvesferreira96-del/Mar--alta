@@ -58,5 +58,5 @@ void fragment() {
 	METALLIC = 0.0;
 	SPECULAR = 0.5;
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
-	NORMAL_MAP_DEPTH = 1.0 - max(white, center) * 0.5;
+	NORMAL_MAP_DEPTH = 0.55 - max(white, center) * 0.3;
 }
