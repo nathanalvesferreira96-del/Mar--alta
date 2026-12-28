@@ -10,6 +10,7 @@ const STEP_M := 100.0
 func _initialize() -> void:
 	await process_frame
 	root.get_node("Settings").persist = false
+	root.get_node("Audio").silence()
 	var race: Node = (load("res://scenes/race.tscn") as PackedScene).instantiate()
 	root.add_child(race)
 	await process_frame

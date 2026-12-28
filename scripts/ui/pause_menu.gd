@@ -55,6 +55,7 @@ func _add(box: Container, key: StringName, text: String, action: Callable) -> vo
 	button.text = text
 	button.custom_minimum_size = Vector2(380, 58)
 	button.add_theme_font_size_override("font_size", 22)
+	button.pressed.connect(func() -> void: Audio.play(&"ui_click"))
 	button.pressed.connect(action)
 	box.add_child(button)
 	_labels[key] = button

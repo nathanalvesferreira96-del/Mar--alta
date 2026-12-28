@@ -61,6 +61,7 @@ func _make_materials() -> void:
 		"albedo_tex": "asphalt_albedo.png", "normal_tex": "asphalt_normal.png",
 		"rough_tex": "asphalt_rough.png", "dirt_tex": "dirt_albedo.png",
 		"noise_tex": "noise.png", "track_length": track.length})
+	(_materials["asphalt"] as ShaderMaterial).set_shader_parameter("puddle_tex", Puddles.shared().texture)
 	_materials["dirt"] = _shader("dirt.gdshader", {
 		"albedo_tex": "dirt_albedo.png", "normal_tex": "dirt_normal.png", "noise_tex": "noise.png"})
 	_materials["terrain"] = _shader("terrain.gdshader", {

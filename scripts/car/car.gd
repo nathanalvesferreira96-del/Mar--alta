@@ -32,6 +32,7 @@ const DRAG := 0.40
 const GRIP: Array[float] = [1.12, 0.82, 0.74, 0.62, 0.52]
 const ROLLING: Array[float] = [0.012, 0.030, 0.045, 0.070, 0.12]
 const ROUGHNESS: Array[float] = [0.0, 1.0, 0.8, 0.9, 0.7]
+const WET_LOSS := 0.2  ## fração de aderência perdida dentro de uma poça
 
 # entradas
 var throttle := 0.0
@@ -61,10 +62,13 @@ var wheel_contact := PackedVector3Array([Vector3.ZERO, Vector3.ZERO, Vector3.ZER
 var wheel_normal := PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP])
 var wheel_surface := PackedInt32Array([0, 0, 0, 0])
 var wheel_slip := PackedFloat32Array([0, 0, 0, 0])  ## 0..1, para fumaça e marcas
+var wheel_water := PackedFloat32Array([0, 0, 0, 0])  ## 0..1, poça sob a roda
 var track_s := 0.0
 var track_lateral := 0.0
+var impact_direction := Vector3.ZERO  ## para onde a última batida empurrou o carro
 
 var track: TrackData
+var puddles: Puddles
 var visual: CarVisual
 var _hint := -1
 var _wheel_hint := PackedInt32Array([-1, -1, -1, -1])
@@ -80,6 +84,7 @@ var _query := PhysicsRayQueryParameters3D.new()
 
 func _ready() -> void:
 	track = TrackData.shared()
+	puddles = Puddles.shared()
 	visual = $Visual as CarVisual
 	mass = MASS
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
@@ -142,6 +147,7 @@ func _detect_impacts(velocity: Vector3) -> void:
 	else:
 		var change := (velocity - _previous_velocity).length()
 		if change > 1.6:
+			impact_direction = (velocity - _previous_velocity) / change
 			impact.emit(clampf((change - 1.6) / 9.0, 0.05, 1.0))
 	_previous_velocity = velocity
 
@@ -210,6 +216,7 @@ func _suspension(_delta: float, up: Vector3, velocity: Vector3, com: Vector3) ->
 		var hit := space.intersect_ray(_query)
 		wheel_grounded[i] = not hit.is_empty()
 		if hit.is_empty():
+			wheel_water[i] = 0.0
 			continue
 		var point: Vector3 = hit["position"]
 		var normal: Vector3 = hit["normal"]
@@ -224,6 +231,10 @@ func _suspension(_delta: float, up: Vector3, velocity: Vector3, com: Vector3) ->
 		compress_speed[i] = -point_velocity.dot(normal)
 		_wheel_hint[i] = track.nearest(point, _wheel_hint[i] if _wheel_hint[i] >= 0 else _hint)
 		wheel_surface[i] = track.surface_at(point, _wheel_hint[i])
+		wheel_water[i] = 0.0
+		if wheel_surface[i] == TrackData.Surface.ASPHALT:
+			var at := track.project(point, _wheel_hint[i])
+			wheel_water[i] = puddles.wetness_at(at.x, at.y, track.half_width[_wheel_hint[i]])
 		rough += ROUGHNESS[wheel_surface[i]]
 	roughness_under = rough / maxf(grounded_count, 1.0)
 
@@ -265,7 +276,7 @@ func _tires(delta: float, up: Vector3, forward: Vector3, velocity: Vector3, com:
 		var v_long := point_velocity.dot(heading)
 		var v_lat := point_velocity.dot(side)
 
-		var grip := GRIP[surface]
+		var grip := GRIP[surface] * (1.0 - WET_LOSS * wheel_water[i])
 		if not front:
 			grip *= _rear_grip * 1.06
 			if absf(drift_angle) > 0.18:

@@ -122,9 +122,15 @@ func _touch(finger: int, point: Vector2, pressed: bool) -> void:
 		&"camera": camera_pressed.emit()
 		&"reset": reset_pressed.emit()
 		&"wheel":
-			var b := _buttons[&"wheel"]
-			_wheel_last = (local - Vector2(b.x, b.y)).angle()
+			_wheel_last = _wheel_angle_at(local)
 	_apply()
+
+
+## Ângulo do dedo em volta do volante; NAN perto do centro, onde o ângulo saltaria.
+func _wheel_angle_at(local: Vector2) -> float:
+	var b := _buttons[&"wheel"]
+	var offset := local - Vector2(b.x, b.y)
+	return NAN if offset.length() < b.z * 0.25 else offset.angle()
 
 
 func _drag(finger: int, point: Vector2) -> void:
@@ -133,9 +139,9 @@ func _drag(finger: int, point: Vector2) -> void:
 	var local := get_global_transform_with_canvas().affine_inverse() * point
 	var key := _fingers[finger]
 	if key == &"wheel":
-		var b := _buttons[&"wheel"]
-		var angle := (local - Vector2(b.x, b.y)).angle()
-		_wheel_angle = clampf(_wheel_angle + angle_difference(_wheel_last, angle), -WHEEL_RANGE, WHEEL_RANGE)
+		var angle := _wheel_angle_at(local)
+		if not is_nan(angle) and not is_nan(_wheel_last):
+			_wheel_angle = clampf(_wheel_angle + angle_difference(_wheel_last, angle), -WHEEL_RANGE, WHEEL_RANGE)
 		_wheel_last = angle
 	elif key in [&"left", &"right", &"gas", &"brake", &"drift", &"nitro"]:
 		# o dedo pode deslizar de um botão para outro sem levantar

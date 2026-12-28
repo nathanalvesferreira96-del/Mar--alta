@@ -13,6 +13,7 @@ func _initialize() -> void:
 	var out := args[1]
 	DirAccess.make_dir_recursive_absolute(out)
 	await process_frame
+	root.get_node("Audio").silence()
 	var track: Variant = load("res://scripts/core/track_data.gd").shared()
 	var camera := Camera3D.new()
 	root.add_child(camera)

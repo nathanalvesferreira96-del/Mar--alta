@@ -13,6 +13,8 @@ const TITLE_SCENE := "res://scenes/title.tscn"
 @onready var menu: PauseMenu = $UI/PauseMenu
 
 var autopilot: Autopilot
+var effects := CarEffects.new()
+var sound := CarAudio.new()
 var lap_running := false
 var _countdown := COUNTDOWN
 var _last_step := 99
@@ -29,6 +31,13 @@ func _ready() -> void:
 	if "--no-countdown" in args:
 		_countdown = 0.0
 	hud.car = car
+	effects.name = "Effects"
+	add_child(effects)
+	effects.setup(car)
+	sound.name = "Sound"
+	add_child(sound)
+	sound.setup(car)
+	Audio.start_music()
 	rig.setup(car)
 	rig.set_mode(Settings.camera as CameraRig.Mode)
 	touch.visible = "--touch" in args or DisplayServer.is_touchscreen_available()
@@ -56,6 +65,7 @@ func restart() -> void:
 	car.place(track.transform_at(track.spawn_s, -1.6, 0.05))
 	car.nitro_charge = 0.6
 	car.visual.dirt = 0.0
+	effects.clear()
 	rig.snap()
 	_countdown = 0.0 if "--no-countdown" in OS.get_cmdline_user_args() else COUNTDOWN
 	_last_step = 99
@@ -79,7 +89,6 @@ func _apply_settings() -> void:
 			else DirectionalLight3D.SHADOW_ORTHOGONAL)
 	var environment := (world.get_node("WorldEnvironment") as WorldEnvironment).environment
 	environment.glow_enabled = high
-	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(Settings.volume, 0.0001)))
 
 
 func _next_camera() -> void:
@@ -141,9 +150,11 @@ func _run_countdown(delta: float) -> void:
 	if step != _last_step:
 		_last_step = step
 		hud.show_message(str(step), 0.9)
+		Audio.play(&"beep")
 	_countdown -= delta
 	if _countdown <= 0.0:
 		hud.show_message("VAI!", 1.0)
+		Audio.play(&"go")
 
 
 func _count_laps(delta: float) -> void:
@@ -168,6 +179,7 @@ func _count_laps(delta: float) -> void:
 			Settings.best_lap = hud.lap_time
 			Settings.save()
 			hud.show_message("MELHOR VOLTA  %s" % Hud.clock(hud.lap_time), 3.0)
+			Audio.play(&"record")
 		else:
 			hud.show_message("VOLTA  %s" % Hud.clock(hud.lap_time), 2.5)
 		hud.lap += 1

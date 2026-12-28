@@ -11,6 +11,8 @@ uniform sampler2D dirt_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform float track_length = 2500.0;
 uniform float half_width = 5.6;
+uniform sampler2D puddle_tex : filter_linear_mipmap, repeat_disable;  // scripts/world/puddles.gd
+uniform float wetness : hint_range(0, 1) = 0.7;                      // película de chuva recente
 
 float band(float x, float center, float half_size) {
 	float aa = max(fwidth(x), 0.0005);
@@ -53,10 +55,23 @@ void fragment() {
 	dirt *= step(0.001, COLOR.r);
 	albedo = mix(albedo, texture(dirt_tex, UV).rgb, dirt);
 
+	// molhado: película irregular no asfalto e poças que espelham o céu
+	float damp = wetness * (0.45 + 0.55 * texture(noise_tex, vec2(lat * 0.071, s * 0.0091)).r) * (1.0 - dirt * 0.7);
+	float puddle = texture(puddle_tex, vec2(UV2.x * 0.5 + 0.5, s / track_length)).r;
+	puddle = smoothstep(0.15, 0.9, puddle + (texture(noise_tex, UV * 0.9).g - 0.5) * 0.6) * (1.0 - dirt);
+	float rim = smoothstep(0.02, 0.6, texture(puddle_tex, vec2(UV2.x * 0.5 + 0.5, s / track_length), 1.5).r);
+
+	albedo *= mix(1.0, 0.72, max(damp, rim * 0.9));
+	albedo *= mix(1.0, 0.45, puddle);
+	rough = mix(mix(rough, 0.95, dirt), rough * 0.52, max(damp, rim));
+	// vento e grãos quebram o espelho: a rugosidade varia dentro da poça
+	rough = mix(rough, 0.02 + 0.16 * smoothstep(0.35, 0.8, texture(noise_tex, UV * 0.37).b), puddle);
+
 	ALBEDO = albedo;
-	ROUGHNESS = mix(rough, 0.95, dirt);
+	ROUGHNESS = rough;
 	METALLIC = 0.0;
-	SPECULAR = 0.5;
-	NORMAL_MAP = texture(normal_tex, UV).rgb;
-	NORMAL_MAP_DEPTH = 0.55 - max(white, center) * 0.3;
+	SPECULAR = mix(0.5, 0.6, puddle);
+	// a água cobre o relevo do asfalto: na poça a normal fica lisa
+	NORMAL_MAP = mix(texture(normal_tex, UV).rgb, vec3(0.5, 0.5, 1.0), puddle);
+	NORMAL_MAP_DEPTH = (0.55 - max(white, center) * 0.3) * (1.0 - 0.35 * damp);
 }

@@ -92,4 +92,12 @@ func _initialize() -> void:
 		print("NOTA: renderizador por software (%s): tempos de quadro não representam o celular." % adapter)
 	elif p95 > budget_ms:
 		failed = true
+	# solta a cena e o áudio antes de sair, para o motor não acusar sobras
+	if current_scene:
+		current_scene.queue_free()
+	var audio := root.get_node_or_null("Audio")
+	if audio:
+		audio.call("silence")
+	for i in 4:
+		await process_frame
 	quit(1 if failed else 0)
