@@ -12,6 +12,7 @@ var invert_tilt := false
 var quality := 1       ## 1 = alta, 0 = desempenho
 var camera := 0
 var volume := 0.8
+var show_fps := false
 var best_lap := 0.0    ## segundos; 0 = ainda sem volta
 var persist := true    ## testes desligam para não tocar no arquivo do jogador
 
@@ -25,6 +26,7 @@ func _ready() -> void:
 	quality = file.get_value("video", "quality", quality)
 	camera = file.get_value("video", "camera", camera)
 	volume = file.get_value("audio", "volume", volume)
+	show_fps = file.get_value("video", "show_fps", show_fps)
 	best_lap = file.get_value("race", "best_lap", best_lap)
 
 
@@ -36,6 +38,7 @@ func save() -> void:
 		file.set_value("video", "quality", quality)
 		file.set_value("video", "camera", camera)
 		file.set_value("audio", "volume", volume)
+		file.set_value("video", "show_fps", show_fps)
 		file.set_value("race", "best_lap", best_lap)
 		file.save(PATH)
 	changed.emit()

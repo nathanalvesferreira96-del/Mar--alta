@@ -200,6 +200,11 @@ func test_pause() -> bool:
 	var before: Vector3 = car.global_position
 	await frames(30)
 	check(car.global_position == before, "carro parado durante a pausa")
+	var fps_button: Button = race.get_node("UI/PauseMenu")._labels[&"fps"]
+	fps_button.pressed.emit()
+	check(race.get_node("UI/Hud").fps_visible, "menu liga o contador de FPS")
+	fps_button.pressed.emit()
+	check(not race.get_node("UI/Hud").fps_visible, "menu desliga o contador de FPS")
 	race.get_node("UI/PauseMenu").resume_requested.emit()
 	await frames(2)
 	check(not paused, "retomar")
@@ -250,6 +255,10 @@ func test_title() -> bool:
 	title.start_button.pressed.emit()
 	await frames(12)
 	check(current_scene != null and current_scene.name == "Race", "CORRER leva à corrida")
+	var running: Variant = current_scene
+	running.menu.quit_requested.emit()
+	await frames(10)
+	check(current_scene != null and current_scene.name == "Title" and not paused, "menu volta ao festival")
 	current_scene.free()
 	await frames(2)
 	return true

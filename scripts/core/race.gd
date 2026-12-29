@@ -80,6 +80,7 @@ func restart() -> void:
 func _apply_settings() -> void:
 	rig.set_mode(Settings.camera as CameraRig.Mode)
 	Settings.apply_graphics(world)
+	hud.fps_visible = Settings.show_fps
 
 
 func _next_camera() -> void:
@@ -107,7 +108,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("reset"):
 		car.reset_to_track()
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_F3:
-		hud.fps_visible = not hud.fps_visible
+		Settings.show_fps = not Settings.show_fps
+		Settings.save()
 
 
 func _notification(what: int) -> void:
