@@ -41,7 +41,7 @@ O pacote ainda **não inclui um APK**: o ambiente onde o projeto foi montado nã
 
 **1. GitHub Actions (o APK é montado no GitHub)**
 
-1. Crie um repositório no GitHub e envie esta pasta com `git push` (o histórico já vai junto), incluindo a pasta oculta `.github`.
+1. Crie um repositório no GitHub e envie o conteúdo desta pasta, incluindo a pasta oculta `.github`.
 2. Abra a aba **Actions**, escolha **APK Android** e aguarde (também há o botão *Run workflow*).
 3. Baixe o artefato `mare-alta-apk`, descompacte e instale o APK no celular.
 
@@ -70,6 +70,8 @@ godot --headless --path . --export-debug "Android" build/mare_alta.apk
 - **Áudio:** motor em três camadas por RPM, pneus, vento, batidas, interface e música.
 - **Interface:** velocímetro, marcha, RPM, minimapa, cronômetro, melhor volta salva e menu de pausa.
 - **Piloto:** `.glb` com 24 juntas e textura PBR gerada em 4K (limitada a 2K na importação). Mãos no volante por IK e cabeça inclinando nas curvas, sem ossos de dedos.
+
+Para o .zip caber no limite de envio, as texturas da piloto vêm em 2K. Os originais 4K estão em `mare-alta-texturas-4k.zip`: para usá-los, extraia por cima do projeto. É opcional, porque o jogo já importa em 2K.
 
 ## Orçamento e medições
 
