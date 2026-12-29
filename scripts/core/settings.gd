@@ -41,6 +41,19 @@ func save() -> void:
 	changed.emit()
 
 
+## Aplica a qualidade escolhida ao viewport e à luz do mundo (corrida e tela do festival).
+func apply_graphics(world: Node3D) -> void:
+	var high := quality == 1
+	var viewport := world.get_viewport()
+	viewport.msaa_3d = Viewport.MSAA_2X if high else Viewport.MSAA_DISABLED
+	viewport.scaling_3d_scale = 1.0 if high else 0.72
+	var sun := world.get_node("Sun") as DirectionalLight3D
+	sun.directional_shadow_max_distance = 85.0 if high else 42.0
+	sun.directional_shadow_mode = (DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if high
+			else DirectionalLight3D.SHADOW_ORTHOGONAL)
+	(world.get_node("WorldEnvironment") as WorldEnvironment).environment.glow_enabled = high
+
+
 func cycle_steering() -> void:
 	var keys := STEERING_NAMES.keys()
 	steering = keys[(keys.find(steering) + 1) % keys.size()]

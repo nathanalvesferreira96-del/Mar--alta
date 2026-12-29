@@ -49,6 +49,7 @@ var rpm := IDLE_RPM
 var gear := 1             ## -1 = ré
 var drift_angle := 0.0    ## rad, + = velocidade à direita do nariz
 var steer_angle := 0.0
+var _sway := 0.0
 var nitro_charge := 0.6
 var nitro_active := false
 var throttle_applied := 0.0
@@ -86,6 +87,7 @@ func _ready() -> void:
 	track = TrackData.shared()
 	puddles = Puddles.shared()
 	visual = $Visual as CarVisual
+	visual.add_driver()
 	mass = MASS
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0.0, 0.40, 0.05)
@@ -352,7 +354,10 @@ func _update_visual(delta: float) -> void:
 			spin_speed *= 1.5
 		_spin[i] = wrapf(_spin[i] - spin_speed * delta, -PI, PI)
 		visual.set_wheel(i, center_y - RADIUS, steer_angle if i < 2 else 0.0, _spin[i])
-	visual.set_steering(steer_angle)
+	# o corpo da piloto cede para fora da curva
+	var sway := clampf(-angular_velocity.y * forward_speed * 0.009, -0.12, 0.12)
+	_sway = lerpf(_sway, sway, 1.0 - exp(-6.0 * delta))
+	visual.set_steering(steer_angle, _sway)
 	visual.set_brake_lights(braking or (handbrake and speed > 1.0))
 	visual.set_reverse_lights(gear < 0)
 	# sujeira: cresce fora do asfalto, devagar

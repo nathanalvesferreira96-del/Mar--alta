@@ -101,8 +101,8 @@ func _process(delta: float) -> void:
 			fov = lerpf(70.0, 90.0, pace)
 		Mode.COCKPIT:
 			_look = lerpf(_look, -car.steer_angle * 0.28, 1.0 - exp(-delta * 4.0))
-			var seat := xf.translated_local(Vector3(-0.38, 1.08, 0.18))
-			camera.global_transform = seat.rotated_local(Vector3.UP, _look).rotated_local(Vector3.RIGHT, -0.075)
+			var seat := xf.translated_local(Vector3(-0.38, 1.09, 0.22))
+			camera.global_transform = seat.rotated_local(Vector3.UP, _look).rotated_local(Vector3.RIGHT, -0.09)
 			fov = lerpf(78.0, 88.0, pace)
 	if car.nitro_active:
 		fov += 6.0

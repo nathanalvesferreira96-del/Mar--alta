@@ -328,11 +328,11 @@ def interior(parts):
     box(parts, "trim", (0.0, 0.37, 0.15), (0.26, 0.24, 1.25))                           # túnel
     box(parts, "chrome", (0.0, 0.54, 0.02), (0.035, 0.10, 0.035), rot_x=-0.25)          # alavanca
     for x in (DRIVER_X, -DRIVER_X):
-        superellipsoid(parts, "seat", (x, 0.34, 0.20), (0.25, 0.075, 0.27), e=0.45)
-        superellipsoid(parts, "seat", (x, 0.68, 0.50), (0.24, 0.34, 0.075), e=0.45, rot_x=0.33)
-        superellipsoid(parts, "seat", (x, 1.04, 0.625), (0.12, 0.085, 0.06), e=0.55, rot_x=0.2)
+        superellipsoid(parts, "seat", (x, 0.34, 0.10), (0.25, 0.075, 0.27), e=0.45)
+        superellipsoid(parts, "seat", (x, 0.68, 0.40), (0.24, 0.34, 0.075), e=0.45, rot_x=0.33)
+        superellipsoid(parts, "seat", (x, 1.04, 0.525), (0.12, 0.085, 0.06), e=0.55, rot_x=0.2)
         for s in (-1, 1):
-            superellipsoid(parts, "accent", (x + s * 0.21, 0.66, 0.475), (0.045, 0.28, 0.085), e=0.6, rot_x=0.33)
+            superellipsoid(parts, "accent", (x + s * 0.21, 0.66, 0.375), (0.045, 0.28, 0.085), e=0.6, rot_x=0.33)
 
 
 def body(parts):

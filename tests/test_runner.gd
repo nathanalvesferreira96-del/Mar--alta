@@ -15,7 +15,8 @@ func _initialize() -> void:
 	settings.persist = false
 	settings.steering = "arrows"
 	for test: String in ["test_track", "test_puddles", "test_audio_assets", "test_race_starts",
-			"test_driving_and_engine", "test_drift_effects", "test_touch_controls", "test_wheel_control", "test_pause"]:
+			"test_driving_and_engine", "test_drift_effects", "test_touch_controls", "test_wheel_control", "test_pause",
+			"test_pilot", "test_title"]:
 		var finished: Variant = await call(test)
 		if finished != true:  # um erro de script interrompe a função e não devolve true
 			check(false, "%s não terminou" % test)
@@ -202,4 +203,53 @@ func test_pause() -> bool:
 	race.get_node("UI/PauseMenu").resume_requested.emit()
 	await frames(2)
 	check(not paused, "retomar")
+	return true
+
+
+func test_pilot() -> bool:
+	var pilot_script: Variant = load("res://scripts/pilot/pilot.gd")
+	var driver: Variant = car.visual.driver
+	check(driver != null and driver.seated, "piloto sentada no carro")
+	var skeleton: Skeleton3D = driver.skeleton
+	check(skeleton.get_bone_count() == 24, "esqueleto com %d juntas" % skeleton.get_bone_count())
+	var missing := PackedStringArray()
+	for bone: String in ["Hips", "Spine", "Spine01", "Spine02", "neck", "Head", "head_end", "headfront",
+			"LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm",
+			"RightHand", "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase", "RightUpLeg", "RightLeg",
+			"RightFoot", "RightToeBase"]:
+		if skeleton.find_bone(bone) < 0:
+			missing.append(bone)
+	check(missing.is_empty(), "nomes das juntas (faltam: %s)" % ", ".join(missing))
+	for angle: float in [0.0, 1.5, -1.5]:
+		driver.drive(angle, 0.0)
+		var worst := 0.0
+		for side: Array in [["LeftHand", PI + angle], ["RightHand", angle]]:
+			var radial: Vector3 = pilot_script.WHEEL_X * cos(side[1]) + pilot_script.WHEEL_Y * sin(side[1])
+			var rim: Vector3 = pilot_script.WHEEL_CENTER + radial * pilot_script.WHEEL_RADIUS
+			worst = maxf(worst, driver.joint(side[0]).distance_to(rim))
+		check(worst < 0.10, "mãos no aro com o volante em %.1f rad (pulso a %.0f cm)" % [angle, worst * 100.0])
+		check(driver.joint("Head").y < 1.04, "capacete abaixo do teto")
+	driver.drive(0.0, 0.0)
+	car.visual.set_interior_view(true)
+	check(not driver.meshes["Face"].visible and not driver.meshes["Helmet"].visible, "cabine esconde a cabeça")
+	car.visual.set_interior_view(false)
+	check(driver.meshes["Face"].visible and driver.meshes["Helmet"].visible, "fora da cabine a cabeça volta")
+	return true
+
+
+func test_title() -> bool:
+	race.free()
+	change_scene_to_file("res://scenes/title.tscn")
+	await frames(10)
+	var title: Variant = current_scene
+	check(title != null and title.name == "Title", "tela do festival abre")
+	check(title.start_button.text == "CORRER", "botão CORRER")
+	check(not title.pilot.seated and title.pilot.meshes["Hair"].visible, "piloto em pé, sem capacete")
+	var hand: Vector3 = title.pilot.joint("LeftHand")
+	check(hand.y < 1.0 and absf(hand.x) < 0.36, "pose relaxada, braços junto ao corpo")
+	title.start_button.pressed.emit()
+	await frames(12)
+	check(current_scene != null and current_scene.name == "Race", "CORRER leva à corrida")
+	current_scene.free()
+	await frames(2)
 	return true

@@ -79,16 +79,7 @@ func restart() -> void:
 
 func _apply_settings() -> void:
 	rig.set_mode(Settings.camera as CameraRig.Mode)
-	var high := Settings.quality == 1
-	var viewport := get_viewport()
-	viewport.msaa_3d = Viewport.MSAA_2X if high else Viewport.MSAA_DISABLED
-	viewport.scaling_3d_scale = 1.0 if high else 0.72
-	var sun := world.get_node("Sun") as DirectionalLight3D
-	sun.directional_shadow_max_distance = 85.0 if high else 42.0
-	sun.directional_shadow_mode = (DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if high
-			else DirectionalLight3D.SHADOW_ORTHOGONAL)
-	var environment := (world.get_node("WorldEnvironment") as WorldEnvironment).environment
-	environment.glow_enabled = high
+	Settings.apply_graphics(world)
 
 
 func _next_camera() -> void:
@@ -121,8 +112,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	# ligação recebida ou app em segundo plano: pausa em vez de seguir correndo
-	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if is_node_ready() and not get_tree().paused:
+	if not is_node_ready():
+		return
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and get_tree().paused:
+		_resume()
+	elif what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if not get_tree().paused:
 			_pause()
 
 

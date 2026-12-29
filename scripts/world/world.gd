@@ -111,11 +111,11 @@ func _make_materials() -> void:
 	banner.emission_texture = banner.albedo_texture
 	banner.emission_energy_multiplier = 0.35
 	_materials["banner"] = banner
-	screen_material = _std("banner_festival.png", Color(0.05, 0.05, 0.06), 0.25)
+	screen_material = _std("screen_poster.png", Color(0.05, 0.05, 0.06), 0.25)
 	screen_material.emission_enabled = true
 	screen_material.emission = Color.BLACK
-	screen_material.emission_texture = load(TEX + "banner_festival.png")
-	screen_material.emission_energy_multiplier = 1.4
+	screen_material.emission_texture = load(TEX + "screen_poster.png")
+	screen_material.emission_energy_multiplier = 1.0
 	_materials["screen"] = screen_material
 	_materials["truss"] = _std("metal_albedo.png", Color(0.85, 0.86, 0.9), 0.32, 0.9)
 	_materials["tent_white"] = _std("", Color(0.85, 0.82, 0.77), 0.8)

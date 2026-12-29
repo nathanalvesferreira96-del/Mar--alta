@@ -7,11 +7,12 @@ config_version=5
 config/name="Maré Alta Festival"
 config/description="Fatia vertical de corrida arcade-sim: circuito costeiro de 2,5 km ao pôr do sol"
 config/version="0.1.0"
-run/main_scene="res://scenes/race.tscn"
+run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 run/max_fps=60
 boot_splash/bg_color=Color(0.07, 0.05, 0.09, 1)
 config/icon="res://icon.svg"
+config/quit_on_go_back=false
 
 [autoload]
 

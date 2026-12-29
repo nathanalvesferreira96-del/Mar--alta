@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/title.gd" id="1_title"]
+[ext_resource type="PackedScene" path="res://scenes/world.tscn" id="2_world"]
+
+[node name="Title" type="Node3D"]
+script = ExtResource("1_title")
+
+[node name="World" parent="." instance=ExtResource("2_world")]
+
+[node name="Camera" type="Camera3D" parent="."]
+physics_interpolation_mode = 2
+current = true
+fov = 44.0
+far = 5000.0

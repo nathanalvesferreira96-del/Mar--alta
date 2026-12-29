@@ -9,10 +9,12 @@ const WHEEL_POSITIONS: Array[Vector3] = [
 	Vector3(-0.8, 0.34, 1.35), Vector3(0.8, 0.34, 1.35),
 ]
 const STEERING_RATIO := 3.8
+const DRIVER_X := -0.38
 
 var body: MeshInstance3D
 var steering_wheel: Node3D  ## gira em torno do Z local
 var dirt := 0.0: set = set_dirt
+var driver: Pilot  ## só existe depois de add_driver()
 var _mounts: Array[Node3D] = []
 var _spins: Array[Node3D] = []
 var _shell := ShaderMaterial.new()
@@ -85,8 +87,21 @@ func _make_materials() -> void:
 	set_interior_view(false)
 
 
+## Coloca a piloto no banco, com as mãos no volante.
+func add_driver() -> void:
+	driver = Pilot.new()
+	driver.name = "Driver"
+	driver.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(DRIVER_X, 0.0, 0.0))
+	add_child(driver)
+	driver.pose_seated()
+	for mesh: MeshInstance3D in driver.meshes.values():
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 ## Por fora os vidros são escuros e refletem o céu; de dentro ficam claros para enxergar a pista.
 func set_interior_view(inside: bool) -> void:
+	if driver:
+		driver.set_head_visible(not inside)
 	_glass.albedo_color = Color(0.10, 0.16, 0.20, 0.16) if inside else Color(0.025, 0.045, 0.065, 0.78)
 	_glass.metallic = 0.3 if inside else 0.75
 
@@ -98,8 +113,10 @@ func set_wheel(index: int, lift: float, steer: float, spin: float) -> void:
 	_spins[index].rotation.x = spin
 
 
-func set_steering(steer_angle: float) -> void:
+func set_steering(steer_angle: float, side_lean: float = 0.0) -> void:
 	steering_wheel.rotation.z = -steer_angle * STEERING_RATIO
+	if driver:
+		driver.drive(steering_wheel.rotation.z, side_lean)
 
 
 func set_brake_lights(on: bool) -> void:
